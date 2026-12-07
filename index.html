@@ -3,7 +3,7 @@ name: APK Olustur
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: [ "**" ]
 
 jobs:
   build:
@@ -28,16 +28,33 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install @capacitor/core@5.7.8 @capacitor/cli@5.7.8 @capacitor/android@5.7.8
           npx cap init "Siparis Botu" "com.bayram.siparisbotu" --web-dir=www
           npx cap add android
-          npx cap sync android
+
+      - name: Kotlin Surum Cakismasini Duzelt
+        run: |
+          cat >> android/build.gradle << 'EOF'
+
+          allprojects {
+              configurations.all {
+                  resolutionStrategy.eachDependency { details ->
+                      if (details.requested.group == 'org.jetbrains.kotlin' &&
+                          details.requested.name.startsWith('kotlin-stdlib')) {
+                          details.useVersion '1.8.22'
+                      }
+                  }
+              }
+          }
+          EOF
+          echo "--- android/build.gradle (son kisim) ---"
+          tail -n 20 android/build.gradle
 
       - name: APK Derle
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
