@@ -30,6 +30,18 @@ jobs:
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Siparis Botu" "com.bayram.siparisbotu" --web-dir=www
+          rm -f capacitor.config.ts capacitor.config.json
+          cat > capacitor.config.json << 'EOF'
+          {
+            "appId": "com.bayram.siparisbotu",
+            "appName": "Siparis Botu",
+            "webDir": "www",
+            "server": {
+              "url": "BURAYA_SUNUCU_ADRESI",
+              "cleartext": true
+            }
+          }
+          EOF
           npx cap add android
           npx cap sync android
 
